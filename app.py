@@ -64,11 +64,28 @@ class WebConfig:
     is_transform_running = False
     transform_lock = threading.Lock()
 
+# ==============================================================================
+# CENTRAL WORKFLOW ACTION REGISTRY (Single Source of Truth)
+# ==============================================================================
+# Maps internal mode keys to human-readable UI labels.
+# Add new routing modes here to propagate them automatically across all modals.
+# ==============================================================================
+# CENTRAL WORKFLOW ACTION REGISTRY (Single Source of Truth)
+# ==============================================================================
+ACTION_MODES = {
+    "stage_bad_quali": "Stage in Temp Folder (Decide After Run)",
+    "none": "Disabled (Immediate Manual Review Queue)",
+    "low_quality_wishlist": "Move to Low-Quality & Add to Wishlist",
+    "low_quality_only": "Move to Low-Quality Only (No Wishlist)",
+    "trash_wishlist": "Move to Trash & Add to Wishlist",
+    "trash_only": "Move to Trash Directly (No Wishlist)",
+    "good_only": "Move to Good-Quality Directly"
+}
 
-# System fallback configurations including ergonomic default hotkeys
 DEFAULT_PREFERENCES = {
     "bitrate_threshold": 160,
-    "auto_action_mode": "none",  # New unified dropdown system
+    "auto_action_mode": "stage_bad_quali",  # New default: decide after completion
+    "low_quality_folder": "output/low-quality",
     "hk_ok": "1",
     "hk_trash_wishlist": "2",
     "hk_trash_only": "3",
@@ -128,7 +145,7 @@ class PreferencesService:
                     prefs[key] = int(val)
                 elif key in ["action_trash", "action_wishlist", "action_low_quality"]:
                     prefs[key] = val == "True"
-                elif key.startswith("hk_") or key == "auto_action_mode":
+                elif key.startswith("hk_") or key in ["auto_action_mode", "low_quality_folder"]:
                     prefs[key] = str(val)
         return prefs
 
@@ -439,7 +456,8 @@ def index():
         is_running=WebConfig.is_analysis_running,
         is_transform_running=WebConfig.is_transform_running,
         undo_count=ActionHistory.get_count(),
-        prefs=current_prefs
+        prefs=current_prefs,
+        action_modes=ACTION_MODES
     )
 
 
@@ -510,6 +528,64 @@ def action():
 
     return redirect(url_for('index'))
 
+# ==============================================================================
+# METADATA UPDATE CONTROLLER (Manual Tag Enrichment)
+# ==============================================================================
+@app.route('/update-metadata', methods=['POST'])
+def update_metadata():
+    """
+    Updates missing or incomplete track metadata (Artist, Title, Genre) in both
+    the SQLite repository and the physical audio file via FFmpeg.
+    """
+    track_id = request.form.get('track_id')
+    artist = request.form.get('artist', '').strip()
+    title = request.form.get('title', '').strip()
+    genre = request.form.get('genre', '').strip()
+
+    if not track_id:
+        flash("Missing track identifier for metadata update.", "danger")
+        return redirect(url_for('index'))
+
+    try:
+        with sqlite3.connect(WebConfig.DB_FILE) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT FilePath, FileName FROM qc_report WHERE id = ?", (track_id,))
+            track_row = cursor.fetchone()
+
+            if not track_row:
+                flash("Track record not found in repository.", "danger")
+                return redirect(url_for('index'))
+
+            # 1. Update SQLite database record (store None if string is empty)
+            cursor.execute("""
+                UPDATE qc_report
+                SET Artist = ?, Title = ?, Genre = ?
+                WHERE id = ?
+            """, (
+                artist if artist else None,
+                title if title else None,
+                genre if genre else None,
+                track_id
+            ))
+            conn.commit()
+
+        # 2. Embed updated metadata tags directly into the physical audio file
+        file_path = Path(track_row["FilePath"])
+        if file_path.exists() and hasattr(AudioProcessor, "write_metadata_to_file"):
+            AudioProcessor.write_metadata_to_file(file_path, {
+                "artist": artist,
+                "title": title,
+                "genre": genre
+            })
+
+        flash(f"Metadata updated for '{track_row['FileName']}'.", "success")
+
+    except Exception as e:
+        print(f"[Metadata Update Error] Failed updating track ID {track_id}: {e}")
+        flash(f"Failed to update metadata: {e}", "danger")
+
+    return redirect(url_for('index'))
 
 @app.route('/undo', methods=['POST'])
 def undo():
@@ -601,6 +677,96 @@ def spectrum(filename):
     """Serves visualization spectrogram assets directly from storage paths."""
     return send_from_directory(str(WebConfig.QC_FOLDER), filename)
 
+# ==============================================================================
+# BAD-QUALITY STAGING CONTROLLER (Post-Analysis Batch or Manual Routing)
+# ==============================================================================
+@app.route('/api/check-bad-quali', methods=['GET'])
+def check_bad_quali():
+    """Returns count and basic metadata of tracks held in temporary bad-quality staging."""
+    with sqlite3.connect(WebConfig.DB_FILE) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM qc_report WHERE Status = 'Bad_Quali_Staging'")
+        count = cursor.fetchone()[0]
+    return jsonify({"bad_quali_count": count})
+
+
+@app.route('/api/resolve-bad-quali', methods=['POST'])
+def resolve_bad_quali():
+    """
+    Resolves all staged low-quality tracks either by sending them to the manual
+    review queue ('manual_review') or applying a uniform batch routing action.
+    """
+    payload = request.get_json(silent=True) or {}
+    action_mode = payload.get("action_mode", "manual_review")
+    prefs = PreferencesService.load()
+
+    # Resolve target folders dynamically
+    custom_lq_folder = Path(prefs.get("low_quality_folder", "output/low-quality"))
+    if not custom_lq_folder.is_absolute():
+        custom_lq_folder = WebConfig.PROJECT_ROOT / custom_lq_folder
+    custom_lq_folder.mkdir(parents=True, exist_ok=True)
+    WebConfig.TRASH_FOLDER.mkdir(parents=True, exist_ok=True)
+    WebConfig.GOOD_FOLDER.mkdir(parents=True, exist_ok=True)
+
+    with sqlite3.connect(WebConfig.DB_FILE) as conn:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM qc_report WHERE Status = 'Bad_Quali_Staging'")
+        staged_tracks = cursor.fetchall()
+
+        if not staged_tracks:
+            return jsonify({"status": "ok", "processed": 0})
+
+        # Option A: Route all staged tracks into the interactive manual review queue
+        if action_mode == "manual_review":
+            cursor.execute("UPDATE qc_report SET Status = NULL WHERE Status = 'Bad_Quali_Staging'")
+            conn.commit()
+            return jsonify({"status": "ok", "processed": len(staged_tracks), "mode": "manual_review"})
+
+        # Option B: Apply uniform batch action across all staged tracks
+        for track in staged_tracks:
+            src_path = Path(track["FilePath"])
+            new_status = "Low_Quality"
+            dest_folder = None
+
+            if action_mode == "trash_wishlist":
+                dest_folder = WebConfig.TRASH_FOLDER
+                new_status = "Trash_Wishlist"
+                cursor.execute(
+                    "INSERT OR IGNORE INTO wishlist (Artist, Title, Genre, FileName, DateAdded) VALUES (?, ?, ?, ?, date('now'))",
+                    (track["Artist"], track["Title"], track["Genre"], track["FileName"])
+                )
+            elif action_mode == "trash_only":
+                dest_folder = WebConfig.TRASH_FOLDER
+                new_status = "Trash_Only"
+            elif action_mode == "low_quality_wishlist":
+                dest_folder = custom_lq_folder
+                new_status = "Low_Quality"
+                cursor.execute(
+                    "INSERT OR IGNORE INTO wishlist (Artist, Title, Genre, FileName, DateAdded) VALUES (?, ?, ?, ?, date('now'))",
+                    (track["Artist"], track["Title"], track["Genre"], track["FileName"])
+                )
+            elif action_mode == "low_quality_only":
+                dest_folder = custom_lq_folder
+                new_status = "Low_Quality"
+            elif action_mode == "good_only":
+                dest_folder = WebConfig.GOOD_FOLDER
+                new_status = "OK"
+
+            updated_path_str = str(src_path)
+            if dest_folder and src_path.exists():
+                target_path = dest_folder / src_path.name
+                shutil.move(str(src_path), str(target_path))
+                updated_path_str = str(target_path)
+
+            cursor.execute(
+                "UPDATE qc_report SET Status = ?, FilePath = ? WHERE id = ?",
+                (new_status, updated_path_str, track["id"])
+            )
+
+        conn.commit()
+
+    return jsonify({"status": "ok", "processed": len(staged_tracks), "mode": action_mode})
 
 # ==============================================================================
 # 8. MAINTENANCE CONTROLLER
@@ -624,6 +790,7 @@ def preferences_save():
     updated_prefs = {
         "bitrate_threshold": int(request.form.get("bitrate_threshold", DEFAULT_PREFERENCES["bitrate_threshold"])),
         "auto_action_mode": request.form.get("auto_action_mode", DEFAULT_PREFERENCES["auto_action_mode"]),
+        "low_quality_folder": request.form.get("low_quality_folder", DEFAULT_PREFERENCES["low_quality_folder"]).strip(),
 
         # Generic hotkey processing extraction layer.
         "hk_ok": request.form.get("hk_ok", DEFAULT_PREFERENCES["hk_ok"]).strip().lower()[:1],

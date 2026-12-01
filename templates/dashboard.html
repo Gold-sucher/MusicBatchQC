@@ -23,15 +23,16 @@
       background: #ffffff;
       padding: 20px;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
       margin-bottom: 25px;
     }
 
-    /* Header right side: groups navigation, maintenance, undo, and automation triggers */
+    /* Groups navigation, maintenance, undo, and pipeline triggers on the right */
     .header-actions {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* ============================================================
@@ -50,6 +51,7 @@
       line-height: 1.5;
       border: 1px solid transparent;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      margin-bottom: 10px;
     }
 
     .alert-success {
@@ -71,7 +73,7 @@
     }
 
     /* ============================================================
-       BUTTONS (shared base + variants)
+       BUTTONS (Shared Base + Variants)
        ============================================================ */
     .btn {
       padding: 10px 16px;
@@ -80,65 +82,60 @@
       border: 1px solid transparent;
       cursor: pointer;
       font-size: 0.875rem;
-      text-decoration: none; /* Enforces clean button alignment for link-based elements */
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      transition: opacity 0.15s, background 0.15s;
+      gap: 6px;
+      transition: opacity 0.15s, background-color 0.15s;
     }
     .btn:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.65;
     }
 
-    /* Primary — blue: Launch Analysis */
+    /* Primary action button (Blue) */
     .btn-primary {
       background-color: #0d6efd;
-      color: white;
+      color: #ffffff;
       border-color: #0d6efd;
     }
     .btn-primary:disabled {
       background-color: #ffc107;
       border-color: #ffc107;
-      color: #000;
+      color: #000000;
     }
 
-    /* Success — green: Transform Datatype of Good Quality Tracks */
+    /* Success action button (Green) */
     .btn-success {
       background-color: #198754;
-      color: white;
+      color: #ffffff;
       border-color: #198754;
     }
     .btn-success:disabled {
       background-color: #ffc107;
       border-color: #ffc107;
-      color: #000;
+      color: #000000;
     }
 
-    /* Secondary — outlined grey: Undo / Navigation */
+    /* Secondary outlined button */
     .btn-secondary {
-      background-color: #fff;
+      background-color: #ffffff;
       color: #495057;
       border-color: #ced4da;
     }
-    .btn-secondary:hover:not(:disabled) { background-color: #f1f3f5; }
-
-    /* Neutral — outlined: Preferences */
-    .btn-preferences {
-      background-color: #fff;
-      color: #495057;
-      border-color: #ced4da;
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #f1f3f5;
     }
-    .btn-preferences:hover { background-color: #f1f3f5; }
 
-    /* Destructive Maintenance — outlined red: Empty Trash */
+    /* Destructive outlined button */
     .btn-danger-outline {
-      background-color: #fff;
+      background-color: #ffffff;
       color: #dc3545;
       border-color: #f5c2c7;
     }
-    .btn-danger-outline:hover {
+    .btn-danger-outline:hover:not(:disabled) {
       background-color: #dc3545;
-      color: #fff;
+      color: #ffffff;
       border-color: #dc3545;
     }
 
@@ -158,7 +155,7 @@
       cursor: pointer;
       font-weight: bold;
       border-radius: 6px;
-      border: 1px solid #ccc;
+      border: 1px solid #cccccc;
       font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
@@ -172,7 +169,6 @@
       transform: scale(0.99);
     }
 
-    /* Visual Hotkey Tag inside buttons */
     .hotkey-badge {
       background-color: rgba(0, 0, 0, 0.15);
       padding: 2px 6px;
@@ -181,7 +177,6 @@
       font-size: 0.8rem;
     }
 
-    /* Color Code Mappings matching functional criteria */
     button[value="ok"]             { background-color: #d1e7dd; color: #0f5132; border-color: #badbcc; }
     button[value="trash_wishlist"] { background-color: #fff3cd; color: #664d03; border-color: #ffe69c; }
     button[value="trash_only"]     { background-color: #f8d7da; color: #842029; border-color: #f5c2c7; }
@@ -189,12 +184,13 @@
     button[value="skip"]           { background-color: #ffffff; color: #212529; border-color: #ced4da; }
 
     /* ============================================================
-       TRACK LAYOUT
+       TRACK LAYOUT & SPECTROGRAM
        ============================================================ */
     .track-title {
       margin: 0 0 10px 0;
       font-size: 1.6rem;
       line-height: 1.3;
+      word-break: break-word;
     }
 
     .layout {
@@ -203,19 +199,19 @@
       gap: 25px;
     }
 
-    .left-panel  { flex: 2; }
-    .right-panel { flex: 1; }
+    .left-panel  { flex: 2; min-width: 0; }
+    .right-panel { flex: 1; min-width: 320px; }
 
-    /* ── Spectrogram ─────────────────────────────────────────── */
     .image-container {
       position: relative;
       width: 100%;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid #dee2e6;
-      background-color: #000;
+      background-color: #000000;
     }
 
+    /* Visual reference guide for high-frequency cutoff inspection */
     .green-line {
       position: absolute;
       left: 0;
@@ -223,7 +219,7 @@
       width: 100%;
       height: 2px;
       background-color: #00ff00;
-      box-shadow: 0 0 5px rgba(0,255,0,0.8);
+      box-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
       pointer-events: none;
       z-index: 10;
     }
@@ -234,19 +230,21 @@
       height: auto;
     }
 
-    /* ── Metadata table ──────────────────────────────────────── */
+    /* ============================================================
+       METADATA TABLE
+       ============================================================ */
     .info-table {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 20px;
       border-radius: 6px;
       overflow: hidden;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
     }
     .info-table td {
       padding: 12px;
       border: 1px solid #dee2e6;
-      background: #fff;
+      background: #ffffff;
     }
 
     .good    { background-color: #d1e7dd !important; color: #0f5132; font-weight: bold; }
@@ -254,7 +252,7 @@
     .bad     { background-color: #f8d7da !important; color: #842029; font-weight: bold; }
 
     /* ============================================================
-       PREFERENCES MODAL (With Grid Extensions)
+       CONFIGURATION & LAUNCH MODALS
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -264,8 +262,6 @@
       align-items: center;
       justify-content: center;
       z-index: 1000;
-      opacity: 1;
-      transition: opacity 0.2s ease;
     }
     .modal-backdrop.hidden {
       display: none;
@@ -274,15 +270,13 @@
     .modal-box {
       background: #ffffff;
       border-radius: 10px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
       width: 100%;
       max-width: 480px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transform: translateY(0);
-      transition: transform 0.2s ease;
     }
 
     .modal-box form {
@@ -314,9 +308,10 @@
       color: #6c757d;
       cursor: pointer;
       padding: 0 4px;
-      transition: color 0.15s;
     }
-    .modal-close:hover { color: #212529; }
+    .modal-close:hover {
+      color: #212529;
+    }
 
     .modal-body {
       padding: 24px;
@@ -367,7 +362,8 @@
       align-items: center;
       gap: 8px;
     }
-    .input-row input[type="number"], .input-row input[type="text"] {
+    .input-row input[type="number"],
+    .input-row input[type="text"] {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #ced4da;
@@ -375,10 +371,15 @@
       font-size: 0.9rem;
       color: #212529;
       outline: none;
-      transition: border-color 0.15s;
     }
-    .input-row input[type="number"]:focus, .input-row input[type="text"]:focus { border-color: #0d6efd; }
-    .input-unit { font-size: 0.85rem; color: #6c757d; }
+    .input-row input[type="number"]:focus,
+    .input-row input[type="text"]:focus {
+      border-color: #0d6efd;
+    }
+    .input-unit {
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
 
     .select-dropdown {
       width: 100%;
@@ -389,11 +390,11 @@
       background: #ffffff;
       outline: none;
       color: #212529;
-      transition: border-color 0.15s;
     }
-    .select-dropdown:focus { border-color: #0d6efd; }
+    .select-dropdown:focus {
+      border-color: #0d6efd;
+    }
 
-    /* Generic Hotkey Grid Layout Styles */
     .hotkey-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -401,38 +402,72 @@
     }
 
     /* ============================================================
-       NEW: INTERACTIVE DUPLICATE RESOLUTION MODAL STYLES
+       POST-ANALYSIS STAGING MODALS (Duplicates & Bad Quality)
        ============================================================ */
     .custom-modal-overlay {
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
+      inset: 0;
       background: rgba(0, 0, 0, 0.65);
-      display: flex; justify-content: center; align-items: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       z-index: 10000;
     }
+    .custom-modal-overlay.hidden {
+      display: none;
+    }
     .custom-modal-card {
-      background: #ffffff; padding: 25px; border-radius: 8px;
-      max-width: 480px; width: 90%; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 8px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
     }
-    .custom-modal-card h3 { margin-top: 0; color: #dc3545; font-size: 20px; }
-    .modal-form-group { margin: 20px 0; }
+    .custom-modal-card h3 {
+      margin-top: 0;
+      color: #dc3545;
+      font-size: 20px;
+    }
+    .modal-form-group {
+      margin: 20px 0;
+    }
     .modal-dropdown-element {
-      width: 100%; padding: 10px; margin-top: 6px;
-      border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-size: 14px;
+      background: #ffffff;
     }
-    .modal-actions-panel { display: flex; justify-content: flex-end; }
+    .modal-actions-panel {
+      display: flex;
+      justify-content: flex-end;
+    }
     .modal-action-btn {
-      padding: 10px 18px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
     }
-    .modal-action-btn.primary { background-color: #0d6efd; color: white; }
-    .modal-action-btn.primary:disabled { background-color: #a8cbfb; cursor: not-allowed; }
+    .modal-action-btn.primary {
+      background-color: #0d6efd;
+      color: #ffffff;
+    }
+    .modal-action-btn.primary:disabled {
+      background-color: #a8cbfb;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Reusable macro shared between Preferences and Analysis Launch modals -->
   {% macro render_pipeline_settings(prefs_context, prefix='') %}
     <div class="pref-field">
-      <label class="pref-label">Quality Baseline Bitrate</label>
+      <label class="pref-label" for="{{ prefix }}bitrate_threshold">Quality Baseline Bitrate</label>
       <div class="pref-hint">Tracks falling below this boundary level will trigger targeted automation presets.</div>
       <div class="input-row">
         <input type="number" id="{{ prefix }}bitrate_threshold" name="bitrate_threshold" value="{{ prefs_context.bitrate_threshold }}" min="64" max="320" style="width: 100px;" required>
@@ -441,19 +476,20 @@
     </div>
 
     <div class="pref-field" style="margin-top: 16px;">
-      <label class="pref-label">Unified Action Target</label>
-      <div class="pref-hint">Select what happens automatically if a track has a low bitrate OR does not cross above the visual guide line (19kHz).</div>
+      <label class="pref-label" for="{{ prefix }}auto_action_mode">Low-Quality & Cutoff Action Target</label>
+      <div class="pref-hint">Select what happens if a track falls below the bitrate threshold OR fails the 19kHz frequency check.</div>
       <select id="{{ prefix }}auto_action_mode" name="auto_action_mode" class="select-dropdown">
-        <option value="none" {% if prefs_context.auto_action_mode == 'none' %}selected{% endif %}>Disabled (Manual Review Only)</option>
-        <option value="low_quality_wishlist" {% if prefs_context.auto_action_mode == 'low_quality_wishlist' %}selected{% endif %}>Move to Low-Quality & Add to Wishlist</option>
-        <option value="trash_wishlist" {% if prefs_context.auto_action_mode == 'trash_wishlist' %}selected{% endif %}>Move to Trash & Add to Wishlist</option>
-        <option value="trash_only" {% if prefs_context.auto_action_mode == 'trash_only' %}selected{% endif %}>Move to Trash Directly (No Wishlist)</option>
+        {% for mode_key, mode_label in action_modes.items() %}
+          <option value="{{ mode_key }}" {% if prefs_context.auto_action_mode == mode_key %}selected{% endif %}>
+            {{ mode_label }}
+          </option>
+        {% endfor %}
       </select>
     </div>
 
     <div class="pref-field" style="margin-top: 16px;">
-      <label class="pref-label">Low-Quality Destination Folder</label>
-      <div class="pref-hint">Target directory path where the automated low-quality archive system pushes files.</div>
+      <label class="pref-label" for="{{ prefix }}low_quality_folder">Low-Quality Destination Folder</label>
+      <div class="pref-hint">Target directory path where automated low-quality routing moves files.</div>
       <div class="input-row">
         <input type="text" id="{{ prefix }}low_quality_folder" name="low_quality_folder" value="{{ prefs_context.get('low_quality_folder', 'output/low-quality') }}" placeholder="e.g., output/low-quality" required>
       </div>
@@ -472,18 +508,18 @@
 
   <div class="header-panel">
     <div>
-      <h1 style="margin:0; font-size:1.5rem;">BatchQC Workspace</h1>
-      <small style="color:#6c757d;">Remaining Items in Queue: <strong>{{ remaining }}</strong></small>
+      <h1 style="margin: 0; font-size: 1.5rem;">BatchQC Workspace</h1>
+      <small style="color: #6c757d;">Remaining Items in Queue: <strong>{{ remaining }}</strong></small>
     </div>
 
     <div class="header-actions">
       <a href="{{ url_for('wishlist_view') }}" class="btn btn-secondary">📋 View Wishlist</a>
 
-      <form action="{{ url_for('empty_trash') }}" method="post" onsubmit="return confirm('Permanently delete all items inside the trash folder?');">
+      <form action="{{ url_for('empty_trash') }}" method="post" style="margin: 0;" onsubmit="return confirm('Permanently delete all items inside the trash folder?');">
         <button type="submit" class="btn btn-danger-outline">Empty Trash</button>
       </form>
 
-      <form action="{{ url_for('undo') }}" method="post">
+      <form action="{{ url_for('undo') }}" method="post" style="margin: 0;">
         <button type="submit" class="btn btn-secondary" {% if undo_count == 0 %}disabled{% endif %}>
           Undo Last Action ({{ undo_count }})
         </button>
@@ -491,7 +527,7 @@
 
       <button type="button" class="btn btn-secondary" onclick="togglePreferencesModal(true)">Preferences</button>
 
-      <form action="{{ url_for('start_transform') }}" method="post" style="margin:0;">
+      <form action="{{ url_for('start_transform') }}" method="post" style="margin: 0;">
         <button type="submit" id="transform-btn" class="btn btn-success" {% if is_transform_running %}disabled{% endif %}>
           {% if is_transform_running %}Formatting Assets...{% else %}Transform Datatype of Good Quality Tracks{% endif %}
         </button>
@@ -514,44 +550,86 @@
           <img src="{{ url_for('spectrum', filename=spectrum_file) }}" alt="Audio Spectrum Visualization" class="spectrum-img">
         </div>
       {% else %}
-        <div style="background:#000; color:#fff; padding:60px; text-align:center; border-radius:6px;">
+        <div style="background: #000; color: #fff; padding: 60px; text-align: center; border-radius: 6px;">
           No Spectrogram Diagnostic Graph Generated For This Asset.
         </div>
       {% endif %}
     </div>
 
     <div class="right-panel">
-      <h3 style="margin-top:0;">Technical Metadata</h3>
-      <table class="info-table">
-        <tr>
-          <td><strong>Artist</strong></td>
-          <td>{{ info.Artist or 'Unknown' }}</td>
-        </tr>
-        <tr>
-          <td><strong>Title</strong></td>
-          <td>{{ info.Title or 'Unknown' }}</td>
-        </tr>
-        <tr>
-          <td><strong>Genre</strong></td>
-          <td>{{ info.Genre or 'Unknown' }}</td>
-        </tr>
-        <tr class="{% if info.Bitrate_kbps >= prefs.bitrate_threshold %}good{% elif info.Bitrate_kbps >= 128 %}warning{% else %}bad{% endif %}">
-          <td><strong>Bitrate</strong></td>
-          <td>{{ info.Bitrate_kbps }} kbps</td>
-        </tr>
-        <tr>
-          <td><strong>Sample Rate</strong></td>
-          <td>{{ info.SampleRate_Hz }} Hz</td>
-        </tr>
-        <tr>
-          <td><strong>Channels</strong></td>
-          <td>{{ info.Channels }} Ch</td>
-        </tr>
-        <tr>
-          <td><strong>Duration</strong></td>
-          <td>{{ info.Duration }}</td>
-        </tr>
-      </table>
+      {% set missing_meta = not info.Artist or not info.Title or not info.Genre %}
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="margin: 0;">Technical Metadata</h3>
+        {% if not missing_meta %}
+          <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="toggleMetadataEditMode()">
+            ✏️ Edit Metadata
+          </button>
+        {% endif %}
+      </div>
+
+      {% if missing_meta %}
+        <div class="alert alert-warning" style="padding: 8px 12px; font-size: 0.82rem; margin-bottom: 12px;">
+          Incomplete metadata detected for <strong>{{ info.FileName }}</strong>. Enter missing details below to update the database and audio file tags.
+        </div>
+      {% endif %}
+
+      <form action="{{ url_for('update_metadata') }}" method="post" id="metadata-form">
+        <input type="hidden" name="track_id" value="{{ info.id }}">
+
+        <table class="info-table">
+          <tr>
+            <td style="width: 35%;"><strong>File Name</strong></td>
+            <td style="word-break: break-all; color: #495057;">{{ info.FileName }}</td>
+          </tr>
+          <tr>
+            <td><strong>Artist</strong></td>
+            <td>
+              <span class="meta-display" {% if missing_meta %}style="display: none;"{% endif %}>{{ info.Artist or 'Unknown' }}</span>
+              <input type="text" name="artist" class="meta-input" value="{{ info.Artist or '' }}" placeholder="Enter artist name..."
+                     style="{% if not missing_meta %}display: none;{% endif %} width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #ced4da; border-radius: 4px;">
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Title</strong></td>
+            <td>
+              <span class="meta-display" {% if missing_meta %}style="display: none;"{% endif %}>{{ info.Title or 'Unknown' }}</span>
+              <input type="text" name="title" class="meta-input" value="{{ info.Title or '' }}" placeholder="Enter track title..."
+                     style="{% if not missing_meta %}display: none;{% endif %} width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #ced4da; border-radius: 4px;">
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Genre</strong></td>
+            <td>
+              <span class="meta-display" {% if missing_meta %}style="display: none;"{% endif %}>{{ info.Genre or 'Unknown' }}</span>
+              <input type="text" name="genre" class="meta-input" value="{{ info.Genre or '' }}" placeholder="Enter genre..."
+                     style="{% if not missing_meta %}display: none;{% endif %} width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #ced4da; border-radius: 4px;">
+            </td>
+          </tr>
+          <tr class="{% if info.Bitrate_kbps >= prefs.bitrate_threshold %}good{% elif info.Bitrate_kbps >= 128 %}warning{% else %}bad{% endif %}">
+            <td><strong>Bitrate</strong></td>
+            <td>{{ info.Bitrate_kbps }} kbps</td>
+          </tr>
+          <tr>
+            <td><strong>Sample Rate</strong></td>
+            <td>{{ info.SampleRate_Hz }} Hz</td>
+          </tr>
+          <tr>
+            <td><strong>Channels</strong></td>
+            <td>{{ info.Channels }} Ch</td>
+          </tr>
+          <tr>
+            <td><strong>Duration</strong></td>
+            <td>{{ info.Duration }}</td>
+          </tr>
+        </table>
+
+        <div id="meta-save-container" style="{% if not missing_meta %}display: none;{% endif %} margin-top: -10px; margin-bottom: 20px; text-align: right;">
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+            💾 Save & Embed Metadata
+          </button>
+        </div>
+      </form>
 
       <h3>Curation Routing Selection</h3>
       <form action="{{ url_for('action') }}" method="post" id="curation-form">
@@ -587,16 +665,18 @@
     </div>
   </div>
   {% else %}
-    <div style="background:#fff; padding:80px; text-align:center; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
-      <h2 style="margin:0 0 10px 0; color:#198754;">Curation Queue Completely Empty!</h2>
-      <p style="margin:0; color:#6c757d;">All track elements audited. Add new files to the system input folder to resume operations.</p>
+    <div style="background: #fff; padding: 80px; text-align: center; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
+      <h2 style="margin: 0 0 10px 0; color: #198754;">Curation Queue Completely Empty!</h2>
+      <p style="margin: 0; color: #6c757d;">All track elements audited. Add new files to the system input folder to resume operations.</p>
     </div>
   {% endif %}
 
+  <!-- ============================================================
+       PREFERENCES MODAL
+       ============================================================ -->
   <div id="preferences-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <form action="{{ url_for('preferences_save') }}" method="post">
-
         <div class="modal-header">
           <h2>Workflow Settings & Hotkey Configuration</h2>
           <button type="button" class="modal-close" onclick="togglePreferencesModal(false)">&times;</button>
@@ -605,55 +685,55 @@
         <div class="modal-body">
           <div class="pref-section">
             <div class="pref-section-title">Automated Ingestion Rules</div>
-
             {{ render_pipeline_settings(prefs, prefix='pref_') }}
           </div>
 
           <div class="pref-section">
             <div class="pref-section-title">Workflow Acceleration Key Mapping</div>
-            <div class="pref-hint" style="margin-bottom: 12px;">Bind custom alphanumeric single strokes to accelerate your routing operation matrix.</div>
+            <div class="pref-hint" style="margin-bottom: 12px;">Bind single characters to accelerate manual routing actions.</div>
 
             <div class="hotkey-grid">
               <div class="pref-field">
                 <label class="pref-label">Approve (OK)</label>
-                <input type="text" name="hk_ok" value="{{ prefs.hk_ok }}" maxlength="1" class="btn-secondary" style="width:100%; padding:6px; border-radius:4px; border:1px solid #ccc; text-align:center;" required>
+                <input type="text" name="hk_ok" value="{{ prefs.hk_ok }}" maxlength="1" class="btn-secondary" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; text-align: center;" required>
               </div>
               <div class="pref-field">
                 <label class="pref-label">Trash + Wishlist</label>
-                <input type="text" name="hk_trash_wishlist" value="{{ prefs.hk_trash_wishlist }}" maxlength="1" class="btn-secondary" style="width:100%; padding:6px; border-radius:4px; border:1px solid #ccc; text-align:center;" required>
+                <input type="text" name="hk_trash_wishlist" value="{{ prefs.hk_trash_wishlist }}" maxlength="1" class="btn-secondary" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; text-align: center;" required>
               </div>
               <div class="pref-field">
                 <label class="pref-label">Trash Only</label>
-                <input type="text" name="hk_trash_only" value="{{ prefs.hk_trash_only }}" maxlength="1" class="btn-secondary" style="width:100%; padding:6px; border-radius:4px; border:1px solid #ccc; text-align:center;" required>
+                <input type="text" name="hk_trash_only" value="{{ prefs.hk_trash_only }}" maxlength="1" class="btn-secondary" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; text-align: center;" required>
               </div>
               <div class="pref-field">
                 <label class="pref-label">Low-Quality Group</label>
-                <input type="text" name="hk_low_quality" value="{{ prefs.hk_low_quality }}" maxlength="1" class="btn-secondary" style="width:100%; padding:6px; border-radius:4px; border:1px solid #ccc; text-align:center;" required>
+                <input type="text" name="hk_low_quality" value="{{ prefs.hk_low_quality }}" maxlength="1" class="btn-secondary" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; text-align: center;" required>
               </div>
               <div class="pref-field" style="grid-column: span 2;">
                 <label class="pref-label">Skip / Postpone</label>
-                <input type="text" name="hk_skip" value="{{ prefs.hk_skip }}" maxlength="1" class="btn-secondary" style="width:100%; padding:6px; border-radius:4px; border:1px solid #ccc; text-align:center;" required>
+                <input type="text" name="hk_skip" value="{{ prefs.hk_skip }}" maxlength="1" class="btn-secondary" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; text-align: center;" required>
               </div>
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="submit" formaction="{{ url_for('preferences_reset') }}" class="btn btn-secondary" style="color:#dc3545; border-color:#f5c2c7;">Restore Defaults</button>
-          <div style="display:flex; gap:8px;">
+          <button type="submit" formaction="{{ url_for('preferences_reset') }}" class="btn btn-secondary" style="color: #dc3545; border-color: #f5c2c7;">Restore Defaults</button>
+          <div style="display: flex; gap: 8px;">
             <button type="button" class="btn btn-secondary" onclick="togglePreferencesModal(false)">Cancel</button>
             <button type="submit" class="btn btn-primary">Save Framework Layout</button>
           </div>
         </div>
-
       </form>
     </div>
   </div>
 
+  <!-- ============================================================
+       ANALYSIS LAUNCH CONFIGURATION MODAL
+       ============================================================ -->
   <div id="analysis-confirm-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <form action="{{ url_for('start_analysis') }}" method="post">
-
         <div class="modal-header">
           <h2>🚀 Configure Audio Analysis Run Parameters</h2>
           <button type="button" class="modal-close" onclick="toggleAnalysisConfirmModal(false)">&times;</button>
@@ -661,8 +741,8 @@
 
         <div class="modal-body">
           <p style="font-size: 0.82rem; color: #6c757d; margin-top: 0; margin-bottom: 20px; line-height: 1.5;">
-            Review and adjust processing execution limits for this dynamic automated staging run cycle.
-            Inputs fallback cleanly to active workspace configuration criteria rules.
+            Review and adjust processing parameters for this analysis run.
+            Unchanged values fall back to your saved workspace preferences.
           </p>
 
           {{ render_pipeline_settings(prefs, prefix='launch_') }}
@@ -672,15 +752,17 @@
           <button type="button" class="btn btn-secondary" onclick="toggleAnalysisConfirmModal(false)">Cancel Execution</button>
           <button type="submit" class="btn btn-primary">Fire Execution Target Pipeline</button>
         </div>
-
       </form>
     </div>
   </div>
 
-  <div id="duplicate-modal" class="custom-modal-overlay" style="display: none;">
+  <!-- ============================================================
+       POST-ANALYSIS DUPLICATE STAGING MODAL
+       ============================================================ -->
+  <div id="duplicate-modal" class="custom-modal-overlay hidden">
     <div class="custom-modal-card">
       <h3>Duplicate Tracks Located</h3>
-      <p id="duplicate-modal-text">We detected audio files inside your input directory that have already been parsed and logged to the system core ledger. Choose a processing strategy:</p>
+      <p id="duplicate-modal-text">We detected audio files in your input directory that were already processed. Choose a resolution strategy:</p>
 
       <div class="modal-form-group">
         <label for="duplicate-action-select" style="font-weight: bold; font-size: 14px;">Resolution Action:</label>
@@ -695,13 +777,39 @@
       </div>
 
       <div class="modal-actions-panel">
-        <button id="confirm-resolution-btn" class="modal-action-btn primary" onclick="submitDuplicateResolution()">Execute Resolution</button>
+        <button type="button" id="confirm-resolution-btn" class="modal-action-btn primary" onclick="submitDuplicateResolution()">Execute Resolution</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       POST-ANALYSIS BAD QUALITY STAGING MODAL
+       ============================================================ -->
+  <div id="bad-quali-modal" class="custom-modal-overlay hidden">
+    <div class="custom-modal-card">
+      <h3 style="color: #fd7e14;">Low-Quality Tracks Staged</h3>
+      <p id="bad-quali-modal-text">Tracks below your quality criteria were placed in the temporary staging folder. How do you want to proceed?</p>
+
+      <div class="modal-form-group">
+        <label for="bad-quali-action-select" style="font-weight: bold; font-size: 14px;">Batch or Manual Decision:</label>
+        <select id="bad-quali-action-select" class="modal-dropdown-element">
+          <option value="manual_review">Inspect & Decide Manually One-by-One (Load into Queue)</option>
+          <option value="trash_wishlist">Batch: Move All to Trash & Add to Wishlist</option>
+          <option value="trash_only">Batch: Move All to Trash Only (No Wishlist)</option>
+          <option value="low_quality_wishlist">Batch: Move All to Low-Quality Folder & Add to Wishlist</option>
+          <option value="low_quality_only">Batch: Move All to Low-Quality Folder Only</option>
+          <option value="good_only">Batch: Approve All & Move to Good-Quality</option>
+        </select>
+      </div>
+
+      <div class="modal-actions-panel">
+        <button type="button" id="confirm-bad-quali-btn" class="modal-action-btn primary" onclick="submitBadQualiResolution()">Apply Decision</button>
       </div>
     </div>
   </div>
 
   <script>
-    // System active configuration cache vector injection mappings
+    // Active hotkey configuration injected from server preferences
     const hotkeys = {
       'ok': '{{ prefs.hk_ok }}',
       'trash_wishlist': '{{ prefs.hk_trash_wishlist }}',
@@ -711,10 +819,9 @@
     };
 
     /**
-     * Intercepts key strokes and fires matching click events if focused cleanly.
+     * Triggers matching curation buttons when a bound key is pressed outside input fields.
      */
     document.addEventListener('keydown', function(event) {
-      // Deactivate shortcuts if typing into configuration inputs
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
         return;
       }
@@ -722,7 +829,7 @@
       const struckKey = event.key.toLowerCase();
 
       for (const [actionName, boundValue] of Object.entries(hotkeys)) {
-        if (struckKey === boundValue.toLowerCase()) {
+        if (boundValue && struckKey === boundValue.toLowerCase()) {
           event.preventDefault();
           const targetNode = document.querySelector(`button[value="${actionName}"]`);
           if (targetNode) {
@@ -734,90 +841,103 @@
     });
 
     /**
-     * Toggles visibility attributes of the modal preferences window card layer.
+     * Toggles visibility of the Preferences modal.
      */
     function togglePreferencesModal(shouldShow) {
       const modalNode = document.getElementById('preferences-modal');
-      if (shouldShow) {
-        modalNode.classList.remove('hidden');
-      } else {
-        modalNode.classList.add('hidden');
-      }
+      if (!modalNode) return;
+      modalNode.classList.toggle('hidden', !shouldShow);
     }
 
     /**
-     * Toggles visibility attributes of the pipeline launch confirmation modal card layer.
+     * Toggles visibility of the Analysis Launch modal.
      */
     function toggleAnalysisConfirmModal(shouldShow) {
       const modalNode = document.getElementById('analysis-confirm-modal');
-      if (shouldShow) {
-        modalNode.classList.remove('hidden');
-      } else {
-        modalNode.classList.add('hidden');
+      if (!modalNode) {
+        console.warn("Modal element '#analysis-confirm-modal' was not found.");
+        return;
       }
+      modalNode.classList.toggle('hidden', !shouldShow);
     }
 
     /**
-     * Performs background polling tasks checking audio analysis processing locks.
-     * Aligned natively to monitor background worker threads and handle duplicates.
+     * Toggles inline metadata inputs between read-only text and editable fields.
      */
-    function checkAnalysisStatus() {
-      // Geändert von /api/status auf /api/analysis-status, um den 404-Fehler zu beheben
-      fetch('/api/analysis-status')
-        .then(res => {
-          // Falls die Route immer noch einen Fehler wirft, fangen wir ihn hier ab
-          if (!res.ok) {
-            throw new Error(`Server returned status ${res.status} for /api/analysis-status`);
+    function toggleMetadataEditMode() {
+      const displays = document.querySelectorAll('.meta-display');
+      const inputs = document.querySelectorAll('.meta-input');
+      const saveBtnContainer = document.getElementById('meta-save-container');
+
+      if (!inputs.length || !saveBtnContainer) return;
+
+      const isCurrentlyHidden = inputs[0].style.display === 'none';
+
+      displays.forEach(el => {
+        el.style.display = isCurrentlyHidden ? 'none' : 'inline';
+      });
+      inputs.forEach(el => {
+        el.style.display = isCurrentlyHidden ? 'block' : 'none';
+      });
+      saveBtnContainer.style.display = isCurrentlyHidden ? 'block' : 'none';
+    }
+
+    /**
+     * Checks if low-quality tracks are waiting in staging after analysis finishes.
+     */
+    function checkStagedBadQualityTracks(shouldReloadFallback) {
+      fetch('/api/check-bad-quali')
+        .then(res => res.json())
+        .then(bqData => {
+          const modalEl = document.getElementById('bad-quali-modal');
+          const textEl = document.getElementById('bad-quali-modal-text');
+
+          if (bqData.bad_quali_count > 0 && modalEl && textEl) {
+            textEl.innerText =
+              `The analyzer isolated ${bqData.bad_quali_count} track(s) below your quality threshold into the temporary folder. Decide manually per track or apply a batch rule to all:`;
+            modalEl.classList.remove('hidden');
+          } else if (shouldReloadFallback) {
+            window.location.reload();
           }
-          return res.json();
         })
-        .then(data => {
-          const btn = document.getElementById('analysis-btn');
-
-          // Flexibel für beide Varianten ("is_running" oder "is_analysis_running")
-          const running = (data.is_running !== undefined) ? data.is_running : data.is_analysis_running;
-
-          if (running) {
-            if (btn && btn.tagName === 'BUTTON') {
-              btn.disabled = true;
-              btn.innerText = "Analyzing Pipeline...";
-            }
-            setTimeout(checkAnalysisStatus, 2000);
-          } else {
-            console.log("Analysis finished. Querying duplicate staging database maps...");
-
-            // Backend ist fertig -> Sofort nach Duplikaten gucken
-            fetch('/api/check-duplicates')
-              .then(res => res.json())
-              .then(dupData => {
-                if (dupData.duplicate_count > 0) {
-                  // Duplikate gefunden! Zeige das Pop-up-Modal an
-                  document.getElementById('duplicate-modal-text').innerText =
-                    `The pipeline discovered ${dupData.duplicate_count} files in your input directory that were already processed. How would you like to handle them?`;
-                  document.getElementById('duplicate-modal').style.display = 'flex';
-                } else {
-                  // Keine Duplikate -> Seite normal neu laden
-                  if (btn && btn.disabled && btn.innerText === "Analyzing Pipeline...") {
-                    window.location.reload();
-                  }
-                }
-              }).catch(err => {
-                console.error("Error evaluating batch duplicates staging context: ", err);
-                window.location.reload();
-              });
-          }
-        }).catch(err => {
-          console.error("Polling breakdown or Route Not Found (404): ", err);
-          // Falls /api/analysis-status fehlschlägt, probieren wir als letzten Rettungsanker /api/status
-          if (err.message.includes("404") || err.message.includes("status 404")) {
-             // Fallback-Reload, damit die UI nicht blockiert bleibt
-             window.location.reload();
+        .catch(err => {
+          console.error("Error checking bad-quality staging:", err);
+          if (shouldReloadFallback) {
+            window.location.reload();
           }
         });
     }
 
     /**
-     * Collects resolution parameters and posts choice vectors down to Flask api end nodes.
+     * Submits the selected manual or batch decision for staged bad-quality tracks.
+     */
+    function submitBadQualiResolution() {
+      const selection = document.getElementById('bad-quali-action-select').value;
+      const confirmBtn = document.getElementById('confirm-bad-quali-btn');
+
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = "Applying Decision...";
+
+      fetch('/api/resolve-bad-quali', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action_mode: selection })
+      })
+      .then(res => res.json())
+      .then(() => {
+        const modalEl = document.getElementById('bad-quali-modal');
+        if (modalEl) modalEl.classList.add('hidden');
+        window.location.reload();
+      })
+      .catch(err => {
+        console.error("Bad-quality resolution failure:", err);
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = "Apply Decision";
+      });
+    }
+
+    /**
+     * Submits the selected resolution action for staged duplicate tracks.
      */
     function submitDuplicateResolution() {
       const selection = document.getElementById('duplicate-action-select').value;
@@ -832,39 +952,96 @@
         body: JSON.stringify({ action_mode: selection })
       })
       .then(res => res.json())
-      .then(data => {
-        // Clear frame and refresh application layer states
-        document.getElementById('duplicate-modal').style.display = 'none';
-        window.location.reload();
+      .then(() => {
+        const dupModal = document.getElementById('duplicate-modal');
+        if (dupModal) dupModal.classList.add('hidden');
+        checkStagedBadQualityTracks(true);
       })
       .catch(err => {
-        console.error("Resolution transaction failure: ", err);
+        console.error("Resolution transaction failure:", err);
         confirmBtn.disabled = false;
         confirmBtn.innerText = "Execute Resolution";
       });
     }
 
     /**
-     * Performs background polling tasks checking track transformation processing locks.
+     * Polls the backend until audio analysis finishes, then checks staging queues.
+     */
+    function checkAnalysisStatus() {
+      fetch('/api/analysis-status')
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`Server returned status ${res.status} for /api/analysis-status`);
+          }
+          return res.json();
+        })
+        .then(data => {
+          const btn = document.getElementById('analysis-btn');
+          const running = Boolean(data.is_running !== undefined ? data.is_running : data.is_analysis_running);
+
+          if (running) {
+            if (btn) {
+              btn.disabled = true;
+              btn.innerText = "Analyzing Pipeline...";
+            }
+            setTimeout(checkAnalysisStatus, 2000);
+          } else {
+            const wasRunning = Boolean(btn && btn.disabled && btn.innerText === "Analyzing Pipeline...");
+            const dupModal = document.getElementById('duplicate-modal');
+            const dupText = document.getElementById('duplicate-modal-text');
+
+            fetch('/api/check-duplicates')
+              .then(res => res.json())
+              .then(dupData => {
+                if (dupData.duplicate_count > 0 && dupModal && dupText) {
+                  dupText.innerText =
+                    `The pipeline discovered ${dupData.duplicate_count} file(s) in your input directory that were already processed. How would you like to handle them?`;
+                  dupModal.classList.remove('hidden');
+                } else {
+                  checkStagedBadQualityTracks(wasRunning);
+                }
+              })
+              .catch(err => {
+                console.error("Error evaluating batch duplicates staging context:", err);
+                checkStagedBadQualityTracks(wasRunning);
+              });
+          }
+        })
+        .catch(err => {
+          console.error("Analysis polling breakdown:", err);
+        });
+    }
+
+    /**
+     * Polls the backend until track transformation finishes, then reloads the page.
      */
     function checkTransformStatus() {
       fetch('/api/transform-status')
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`Server returned status ${res.status} for /api/transform-status`);
+          }
+          return res.json();
+        })
         .then(data => {
           const btn = document.getElementById('transform-btn');
-          if (data.is_transform_running) {
-            btn.disabled = true;
-            btn.innerText = "Formatting Assets...";
-            setTimeout(checkTransformStatus, 2000);
-          } else {
-            if (btn.disabled && btn.innerText === "Formatting Assets...") {
-              window.location.reload();
+          const running = Boolean(data.is_transform_running);
+
+          if (running) {
+            if (btn) {
+              btn.disabled = true;
+              btn.innerText = "Formatting Assets...";
             }
+            setTimeout(checkTransformStatus, 2000);
+          } else if (btn && btn.disabled && btn.innerText === "Formatting Assets...") {
+            window.location.reload();
           }
-        }).catch(err => console.error("Polling transform context breakdown: ", err));
+        })
+        .catch(err => {
+          console.error("Transform polling breakdown:", err);
+        });
     }
 
-    // Initialize polling monitors if corresponding tasks are locked on paint cycles
     if ({{ 'true' if is_running else 'false' }}) {
       setTimeout(checkAnalysisStatus, 1000);
     }

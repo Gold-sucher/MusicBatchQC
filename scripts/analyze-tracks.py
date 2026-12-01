@@ -52,6 +52,7 @@ class Config:
     TRASH_FOLDER = OUTPUT_BASE / "trash"
     LOW_QUALITY_FOLDER = OUTPUT_BASE / "low-quality"
     GOOD_FOLDER = OUTPUT_BASE / "good-quality"
+    BAD_QUALI_STAGING_FOLDER = OUTPUT_BASE / "bad-quali-staging"
 
     DATABASE_FOLDER = PROJECT_ROOT / "database"
     DB_FILE = DATABASE_FOLDER / "track-repository.db"
@@ -355,7 +356,7 @@ class AutomatedActionHandler:
             return None
 
     @classmethod
-    def _execute_preference_action(cls, track: dict, action_mode: str, db_manager: DatabaseManager, fallback_status: str) -> str | None:
+    def _execute_preference_action(cls, track: dict, action_mode: str, prefs: dict, db_manager: DatabaseManager, fallback_status: str) -> str | None:
         """
         Executes specific file handling and tracking routines mapped out in application settings.
         Supports global configuration keys natively.
@@ -363,10 +364,28 @@ class AutomatedActionHandler:
         if action_mode == "none":
             return None
 
+        # Stage tracks in a temporary folder for post-analysis batch or manual review
+        if action_mode == "stage_bad_quali":
+            new_path = cls._move_file_to_destination(track["FilePath"], Config.BAD_QUALI_STAGING_FOLDER)
+            track["FilePath"] = new_path  # Update path so DB points to the staging folder
+            print(f"   -> [Staging Log] Moved to temporary Bad-Quali folder for post-run decision.")
+            return "Bad_Quali_Staging"
+
+        # Resolve dynamic target directory path cleanly from custom string config or default
+        custom_folder_str = prefs.get("low_quality_folder", "output/low-quality")
+        custom_folder_path = Path(custom_folder_str)
+        if not custom_folder_path.is_absolute():
+            custom_folder_path = Config.PROJECT_ROOT / custom_folder_path
+
         if action_mode == "low_quality_wishlist":
             db_manager.insert_wishlist_track(track)
-            cls._move_file_to_destination(track["FilePath"], Config.LOW_QUALITY_FOLDER)
-            print(f"   -> [Action Log] Logged to Wishlist & moved to Low-Quality archive.")
+            cls._move_file_to_destination(track["FilePath"], custom_folder_path)
+            print(f"   -> [Action Log] Logged to Wishlist & moved to Low-Quality archive ({custom_folder_path}).")
+            return "Low_Quality"
+
+        elif action_mode == "low_quality_only":
+            cls._move_file_to_destination(track["FilePath"], custom_folder_path)
+            print(f"   -> [Action Log] Moved to Low-Quality archive ({custom_folder_path}) without Wishlist entry.")
             return "Low_Quality"
 
         elif action_mode == "trash_wishlist":
@@ -384,11 +403,6 @@ class AutomatedActionHandler:
             cls._move_file_to_destination(track["FilePath"], Config.GOOD_FOLDER)
             print(f"   -> [Action Log] Direct move routed to high fidelity pipeline folder tier.")
             return "OK"
-
-        elif action_mode == "low_quality_only":
-            cls._move_file_to_destination(track["FilePath"], Config.LOW_QUALITY_FOLDER)
-            print(f"   -> [Action Log] Moved to low quality storage node without wishlist indexing.")
-            return "Low_Quality"
 
         return None
 
@@ -469,15 +483,31 @@ class AudioProcessor:
         return info
 
     @classmethod
-    def write_metadata_to_file(cls, audio_file: Path, genre: str):
-        if not genre: return
+    def write_metadata_to_file(cls, audio_file: Path, tags: dict):
+        """
+        Generic metadata tag writer using FFmpeg.
+        Accepts a dictionary of key-value pairs (e.g., {'artist': '...', 'title': '...', 'genre': '...'})
+        and embeds them directly into the physical audio file without re-encoding.
+        """
+        # Filter out empty or None values so existing tags are not accidentally overwritten with blanks
+        valid_tags = {k: str(v).strip() for k, v in tags.items() if v and str(v).strip()}
+        if not valid_tags or not audio_file.exists():
+            return
+
         temp_file = audio_file.parent / f"temp_{audio_file.name}"
-        command = ["ffmpeg", "-y", "-i", str(audio_file), "-metadata", f"genre={genre}", "-c:a", "copy", str(temp_file)]
+        command = ["ffmpeg", "-y", "-i", str(audio_file)]
+
+        for key, value in valid_tags.items():
+            command.extend(["-metadata", f"{key}={value}"])
+
+        command.extend(["-c:a", "copy", str(temp_file)])
         cls._run_ffmpeg(command)
+
         if temp_file.exists() and temp_file.stat().st_size > 0:
             os.replace(str(temp_file), str(audio_file))
         else:
-            if temp_file.exists(): os.remove(str(temp_file))
+            if temp_file.exists():
+                os.remove(str(temp_file))
 
 
 # ==============================================================================
@@ -492,6 +522,28 @@ def main():
         print("[CRITICAL ERROR] FFmpeg was not found on your system!")
         print("!" * 80 + "\n")
         return
+
+    # --- Command-Line Argument Overrides (from Flask Start-Modal) ---
+    parser = argparse.ArgumentParser(description="BatchQC Automated Staging Audio Quality Analyzer Engine")
+    parser.add_argument("--bitrate", type=int, help="Override quality boundary threshold (kbps)")
+    parser.add_argument(
+        "--mode",
+        type=str,
+        choices=["none", "low_quality_wishlist", "low_quality_only", "trash_wishlist", "trash_only", "good_only"],
+        help="Override automated ingestion workflow routing target selection mode"
+    )
+    parser.add_argument("--folder", type=str, help="Override archive destination folder path for low quality assets")
+    args = parser.parse_args()
+
+    # --- Configuration and Environment Setup ---
+    prefs = PreferencesLoader.load()
+
+    if args.bitrate is not None:
+        prefs["bitrate_threshold"] = args.bitrate
+    if args.mode is not None:
+        prefs["auto_action_mode"] = args.mode
+    if args.folder is not None:
+        prefs["low_quality_folder"] = args.folder
 
     # --- Directory Structure Initialization ---
     for folder in [Config.INPUT_FOLDER, Config.SPECTROGRAMS_FOLDER, Config.CORRUPTED_FOLDER,
@@ -571,7 +623,7 @@ def main():
                 has_new_metadata_to_write = True
 
         if has_new_metadata_to_write:
-            AudioProcessor.write_metadata_to_file(audio_file, meta["Genre"])
+            AudioProcessor.write_metadata_to_file(audio_file, {"genre": meta["Genre"]})
 
         track_data = {
             "FileName": audio_file.stem,
